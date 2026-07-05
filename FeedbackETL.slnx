@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FeedbackETL.Application/FeedbackETL.Application.csproj" />
+  <Project Path="FeedbackETL.Core/FeedbackETL.Core.csproj" />
+  <Project Path="FeedbackETL.Infrastructure/FeedbackETL.Infrastructure.csproj" Id="8491e268-74e0-49e9-928c-a129b49b422e" />
+  <Project Path="FeedbackETL.Worker/FeedbackETL.Worker.csproj" />
+</Solution>

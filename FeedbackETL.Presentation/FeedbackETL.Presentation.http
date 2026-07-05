@@ -1,0 +1,6 @@
+@FeedbackETL.Presentation_HostAddress = http://localhost:5162
+
+# GET {{FeedbackETL.Presentation_HostAddress}}/weatherforecast/
+# Accept: application/json
+
+###

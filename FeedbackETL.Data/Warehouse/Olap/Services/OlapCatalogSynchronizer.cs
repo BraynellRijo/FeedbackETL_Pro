@@ -181,10 +181,15 @@ public sealed class OlapCatalogSynchronizer(
         SqlTransaction transaction,
         CancellationToken cancellationToken)
     {
-        const string sql = """
+        // SQL Server compiles a complete command before executing it. Keep the
+        // ALTER in its own command so subsequent statements can bind SourceID.
+        const string addSourceIdSql = """
             IF COL_LENGTH('dbo.DimSource', 'SourceID') IS NULL
                 ALTER TABLE dbo.DimSource ADD SourceID INT NULL;
+            """;
+        await ExecuteAsync(connection, transaction, addSourceIdSql, cancellationToken);
 
+        const string indexesSql = """
             UPDATE dbo.DimSource
             SET SourceID = TRY_CONVERT(INT, SUBSTRING(FileName, 8, 20))
             WHERE SourceID IS NULL AND FileName LIKE 'source-%'
@@ -196,7 +201,7 @@ public sealed class OlapCatalogSynchronizer(
             IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_DimCustomer_Active' AND object_id = OBJECT_ID('dbo.DimCustomer'))
                 CREATE UNIQUE INDEX UX_DimCustomer_Active ON dbo.DimCustomer(CustomerID) WHERE IsActive = 1;
             """;
-        await ExecuteAsync(connection, transaction, sql, cancellationToken);
+        await ExecuteAsync(connection, transaction, indexesSql, cancellationToken);
     }
 
     private static async Task CreateStageTablesAsync(

@@ -12,6 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FeedbackETL.Infrastructure\FeedbackETL.Infrastructure.csproj" />
+    <ProjectReference Include="..\FeedbackETL.Data\FeedbackETL.Data.csproj" />
   </ItemGroup>
 </Project>

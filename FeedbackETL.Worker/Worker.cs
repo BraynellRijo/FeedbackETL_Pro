@@ -1,4 +1,4 @@
-using FeedbackETL.Application.Interfaces;
+using FeedbackETL.Data.Application.Interfaces;
 
 namespace FeedbackETL.Worker
 {
@@ -16,9 +16,9 @@ namespace FeedbackETL.Worker
             try
             {
                 using var scope = serviceScopeFactory.CreateScope();
-                var orchestrator = scope.ServiceProvider.GetRequiredService<IFeedbackETLOrchestrator>();
+                var orchestrator = scope.ServiceProvider.GetRequiredService<IPipelineOrchestrator>();
 
-                await orchestrator.RunPipelineAsync(stoppingToken);
+                await orchestrator.RunAsync(stoppingToken);
             }
             catch (Exception ex)
             {

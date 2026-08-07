@@ -1,6 +1,5 @@
 <Solution>
-  <Project Path="FeedbackETL.Application/FeedbackETL.Application.csproj" />
-  <Project Path="FeedbackETL.Core/FeedbackETL.Core.csproj" />
-  <Project Path="FeedbackETL.Infrastructure/FeedbackETL.Infrastructure.csproj" Id="8491e268-74e0-49e9-928c-a129b49b422e" />
+  <Project Path="FeedbackETL.Data/FeedbackETL.Data.csproj" Id="7fb6e8d4-1690-491d-94ff-04840d4c5be2" />
+  <Project Path="FeedBackETL.NLP/FeedBackETL.NLP.csproj" Id="0624ca22-cb89-456b-bdcc-1ee76b9879dd" />
   <Project Path="FeedbackETL.Worker/FeedbackETL.Worker.csproj" />
 </Solution>

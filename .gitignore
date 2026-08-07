@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+FodyWeavers.xsd
+/Reset_Feedback_Databases.sql
+# Modelo de clasificación NLP descargado localmente (≈1.1 GB).
+/FeedBackETL.NLP/XML-RoBERTa/

@@ -1,12 +1,15 @@
-﻿using FeedbackETL.Application.Interfaces;
-using FeedbackETL.Application.UseCases;
-using FeedbackETL.Core.Interfaces.Services;
-using FeedbackETL.Core.Interfaces.Services.Extractors;
-using FeedbackETL.Core.Interfaces.Services.Loaders;
-using FeedbackETL.Core.Models.Feedback;
-using FeedbackETL.Infrastructure.Features.Feedbacks.Services;
-using FeedbackETL.Infrastructure.Features.Feedbacks.Services.Extractors;
-using FeedbackETL.Infrastructure.Features.Feedbacks.Services.Loaders;
+using FeedbackETL.Data.Ingestion.Csv.Services;
+using FeedbackETL.Data.Warehouse.Olap.Services;
+using FeedbackETL.Data.OperationalStore.Oltp.Services;
+using FeedbackETL.Data.Shared.Contracts.Services;
+using FeedbackETL.Data.Shared.Services;
+using FeedbackETL.Data.Application.Pipelines;
+using FeedbackETL.Data.Ingestion.Csv.Extractors;
+using FeedbackETL.Data.Shared.Models.Feedback;
+using FeedbackETL.Data.Ingestion.Csv.Interfaces;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
+using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
+using FeedbackETL.Data.Application.Interfaces;
 
 namespace FeedbackETL.Worker.ExtensionMethods
 {
@@ -15,9 +18,12 @@ namespace FeedbackETL.Worker.ExtensionMethods
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
         {
             services.AddTransient<ICatalogSynchronizer, CatalogSynchronizer>();
-            services.AddScoped<IFeedbackLoader, FeedbackLoaderService>();
+            services.AddScoped<IOlapCatalogSynchronizer, OlapCatalogSynchronizer>();
+            services.AddScoped<IFeedbackDateRangeProvider, FeedbackDateRangeProvider>();
+            services.AddScoped<ILoader, FeedbackLoaderService>();
             services.AddScoped<IMasterDataCacheService, MasterDataCacheService>();
             services.AddScoped<IDataExtractor<RawFeedback>, CSVFeedbacksExtractor>();
+            services.AddScoped<IFeedbackPipelineExecutor, FeedbackPipelineExecutor>();
 
             return services;
         }

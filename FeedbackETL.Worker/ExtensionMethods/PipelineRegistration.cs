@@ -1,6 +1,5 @@
-﻿using FeedbackETL.Application.Interfaces;
-using FeedbackETL.Application.UseCases;
-using FeedbackETL.Infrastructure.Pipelines;
+using FeedbackETL.Data.Application.Interfaces;
+using FeedbackETL.Data.Application.Orchestration;
 
 namespace FeedbackETL.Worker.ExtensionMethods
 {
@@ -8,10 +7,7 @@ namespace FeedbackETL.Worker.ExtensionMethods
     {
         public static IServiceCollection AddPipelineComponents(this IServiceCollection services)
         {
-            services.AddScoped<IFeedbackPipelineExecutor, FeedbackPipelineExecutor>();
-
-            // Orquestador
-            services.AddScoped<IFeedbackETLOrchestrator, FeedbackETLOrchestrator>();
+            services.AddScoped<IPipelineOrchestrator, PipelineOrchestrator>();
             return services;
         }
     }

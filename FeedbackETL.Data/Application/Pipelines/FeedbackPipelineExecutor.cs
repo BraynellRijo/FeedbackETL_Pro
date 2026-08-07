@@ -1,10 +1,10 @@
-using FeedbackETL.Data.Shared.Contracts.Helpers;
-using FeedbackETL.Data.Shared.Contracts.Services;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks.Dataflow;
 using FeedbackETL.Data.Application.Interfaces;
 using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
+using FeedbackETL.Data.Shared.Interfaces.Services;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 
 namespace FeedbackETL.Data.Application.Pipelines
 {

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
-using FeedbackETL.Data.Shared.Contracts.Services;
+using FeedbackETL.Data.Shared.Interfaces.Services;
 
 namespace FeedbackETL.Data.Shared.Observability;
 

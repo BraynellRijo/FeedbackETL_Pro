@@ -1,6 +1,6 @@
 using System.Data;
 
-namespace FeedbackETL.Data.Shared.Contracts.Helpers
+namespace FeedbackETL.Data.Shared.Interfaces.Helpers
 {
     /// <summary>
     /// Define los métodos para la lectura y procesamiento de archivos CSV, 

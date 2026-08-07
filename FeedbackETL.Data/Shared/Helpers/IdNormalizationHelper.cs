@@ -1,4 +1,4 @@
-using FeedbackETL.Data.Shared.Contracts.Helpers;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 
 namespace FeedbackETL.Data.Shared.Helpers
 {

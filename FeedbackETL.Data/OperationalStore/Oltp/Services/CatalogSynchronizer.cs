@@ -1,7 +1,7 @@
 using System.Data;
 using FeedbackETL.Data.Ingestion.Csv.Models;
 using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
-using FeedbackETL.Data.Shared.Contracts.Helpers;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;

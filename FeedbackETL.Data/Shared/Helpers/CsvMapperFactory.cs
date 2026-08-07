@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using CsvHelper.Configuration;
-using FeedbackETL.Data.Shared.Contracts.Helpers;
 using FeedbackETL.Data.Ingestion.Csv.Models;
 using FeedbackETL.Data.Ingestion.Csv.Mappers;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 
 namespace FeedbackETL.Data.Shared.Helpers;
 

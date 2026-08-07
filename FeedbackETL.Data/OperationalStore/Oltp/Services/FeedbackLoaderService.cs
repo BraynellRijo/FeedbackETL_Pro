@@ -1,6 +1,6 @@
 using System.Data;
 using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
-using FeedbackETL.Data.Shared.Contracts.Services;
+using FeedbackETL.Data.Shared.Interfaces.Services;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;

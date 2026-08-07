@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.Shared.Contracts.Helpers;
+namespace FeedbackETL.Data.Shared.Interfaces.Helpers;
 
 /// <summary>Fábrica que proporciona instancias de ClassMap de CsvHelper para un tipo de fila CSV dado, abstrayendo los registros de mapeo de la lógica del lector.</summary>
 public interface ICsvMapperFactory

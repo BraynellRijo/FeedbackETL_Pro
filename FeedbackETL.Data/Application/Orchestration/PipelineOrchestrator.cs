@@ -1,7 +1,7 @@
 using FeedbackETL.Data.Application.Interfaces;
 using FeedbackETL.Data.Ingestion.Csv.Interfaces;
 using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
-using FeedbackETL.Data.Shared.Contracts.Services;
+using FeedbackETL.Data.Shared.Interfaces.Services;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 using Microsoft.Extensions.Logging;

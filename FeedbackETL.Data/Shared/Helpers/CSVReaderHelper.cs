@@ -1,6 +1,6 @@
 using CsvHelper;
 using CsvHelper.Configuration;
-using FeedbackETL.Data.Shared.Contracts.Helpers;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 using System.Data;
 using System.Globalization;
 using System.Text;

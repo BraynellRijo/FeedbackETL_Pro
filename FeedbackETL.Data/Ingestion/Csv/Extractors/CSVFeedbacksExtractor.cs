@@ -1,5 +1,3 @@
-using FeedbackETL.Data.Shared.Contracts.Helpers;
-using FeedbackETL.Data.Shared.Contracts.Services;
 using FeedbackETL.Data.Ingestion.Csv.Models;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Extensions.Logging;
@@ -7,6 +5,8 @@ using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using FeedbackETL.Data.Ingestion.Csv.Interfaces;
+using FeedbackETL.Data.Shared.Interfaces.Services;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
 
 namespace FeedbackETL.Data.Ingestion.Csv.Extractors
 {

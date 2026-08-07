@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.Shared.Contracts.Services;
+namespace FeedbackETL.Data.Shared.Interfaces.Services;
 
 /// <summary>Recolecta métricas de la aplicación para observabilidad (contadores e histogramas) expuestas mediante System.Diagnostics.Metrics.</summary>
 public interface IMetricsCollector

@@ -1,7 +1,6 @@
 using FeedbackETL.Data.Ingestion.Csv.Services;
 using FeedbackETL.Data.Warehouse.Olap.Services;
 using FeedbackETL.Data.OperationalStore.Oltp.Services;
-using FeedbackETL.Data.Shared.Contracts.Services;
 using FeedbackETL.Data.Shared.Services;
 using FeedbackETL.Data.Application.Pipelines;
 using FeedbackETL.Data.Ingestion.Csv.Extractors;
@@ -10,6 +9,7 @@ using FeedbackETL.Data.Ingestion.Csv.Interfaces;
 using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
 using FeedbackETL.Data.Application.Interfaces;
+using FeedbackETL.Data.Shared.Interfaces.Services;
 
 namespace FeedbackETL.Worker.ExtensionMethods
 {

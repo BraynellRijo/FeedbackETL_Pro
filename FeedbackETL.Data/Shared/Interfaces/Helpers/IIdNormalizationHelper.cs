@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.Shared.Contracts.Helpers
+namespace FeedbackETL.Data.Shared.Interfaces.Helpers
 {
     /// <summary>Provee utilidades de normalización para identificadores en crudo y valores de cadena extraídos de archivos fuente.</summary>
     public interface IIdNormalizationHelper

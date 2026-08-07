@@ -1,6 +1,6 @@
-using FeedbackETL.Data.Shared.Contracts.Helpers;
-using FeedbackETL.Data.Shared.Contracts.Services;
 using FeedbackETL.Data.Shared.Helpers;
+using FeedbackETL.Data.Shared.Interfaces.Helpers;
+using FeedbackETL.Data.Shared.Interfaces.Services;
 using FeedbackETL.Data.Shared.Observability;
 
 namespace FeedbackETL.Worker.ExtensionMethods

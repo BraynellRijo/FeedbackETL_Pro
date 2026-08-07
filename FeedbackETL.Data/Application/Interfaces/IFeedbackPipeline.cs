@@ -1,6 +1,6 @@
 using FeedbackETL.Data.Shared.Models.Feedback;
 
-namespace FeedbackETL.Data.Application.Contracts
+namespace FeedbackETL.Data.Application.Interfaces
 {
     /// <summary>Ejecuta el pipeline de transformación de feedback utilizando TPL Dataflow para procesamiento en paralelo.</summary>
     public interface IFeedbackPipelineExecutor

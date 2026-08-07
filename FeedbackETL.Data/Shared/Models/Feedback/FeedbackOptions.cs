@@ -18,6 +18,12 @@ namespace FeedbackETL.Data.Shared.Models.Feedback
         /// <summary>Tamaño máximo de lote para cargas masivas de catálogos y dimensiones.</summary>
         public int DimensionBatchSize { get; set; } = 5000;
 
+        public int FeedbackBatchSize { get; set; } = 5000;
+
+        public int DimensionStartYear { get; set; } = DateTime.UtcNow.Year - 1;
+
+        public int DimensionEndYear { get; set; } = DateTime.UtcNow.Year + 1;
+
         /// <summary>Diccionario de nombres lógicos de origen a rutas de archivo CSV.</summary>
         public Dictionary<string, string> CSVPaths { get; init; }
     }

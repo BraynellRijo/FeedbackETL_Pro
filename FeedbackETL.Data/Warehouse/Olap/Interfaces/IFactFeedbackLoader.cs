@@ -1,6 +1,6 @@
 using FeedbackETL.Data.Warehouse.Olap.Entities;
 
-namespace FeedbackETL.Data.Warehouse.Olap.Contracts
+namespace FeedbackETL.Data.Warehouse.Olap.Interfaces
 {
     /// <summary>Carga los registros transformados en la tabla de hechos OLAP (FactFeedBacks).</summary>
     public interface IFactFeedbackLoader

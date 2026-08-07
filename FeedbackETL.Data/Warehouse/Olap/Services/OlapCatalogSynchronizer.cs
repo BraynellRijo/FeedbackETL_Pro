@@ -1,7 +1,7 @@
 using System.Data;
 using System.Diagnostics;
 using FeedbackETL.Data.Shared.Models.Feedback;
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 using FeedbackETL.Data.Warehouse.Olap.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
@@ -36,7 +36,6 @@ public sealed class OlapCatalogSynchronizer(
         await using var transaction = (SqlTransaction)await olap.BeginTransactionAsync(cancellationToken);
         try
         {
-            await EnsureCompatibleSchemaAsync(olap, transaction, cancellationToken);
             await CreateStageTablesAsync(olap, transaction, cancellationToken);
             await BulkWriteAsync(olap, transaction, "#StageProducts", products, cancellationToken);
             await BulkWriteAsync(olap, transaction, "#StageCustomers", customers, cancellationToken);
@@ -176,34 +175,6 @@ public sealed class OlapCatalogSynchronizer(
         return table;
     }
 
-    private static async Task EnsureCompatibleSchemaAsync(
-        SqlConnection connection,
-        SqlTransaction transaction,
-        CancellationToken cancellationToken)
-    {
-        // SQL Server compiles a complete command before executing it. Keep the
-        // ALTER in its own command so subsequent statements can bind SourceID.
-        const string addSourceIdSql = """
-            IF COL_LENGTH('dbo.DimSource', 'SourceID') IS NULL
-                ALTER TABLE dbo.DimSource ADD SourceID INT NULL;
-            """;
-        await ExecuteAsync(connection, transaction, addSourceIdSql, cancellationToken);
-
-        const string indexesSql = """
-            UPDATE dbo.DimSource
-            SET SourceID = TRY_CONVERT(INT, SUBSTRING(FileName, 8, 20))
-            WHERE SourceID IS NULL AND FileName LIKE 'source-%'
-              AND TRY_CONVERT(INT, SUBSTRING(FileName, 8, 20)) IS NOT NULL;
-
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_DimSource_SourceID' AND object_id = OBJECT_ID('dbo.DimSource'))
-                CREATE UNIQUE INDEX UX_DimSource_SourceID ON dbo.DimSource(SourceID) WHERE SourceID IS NOT NULL;
-
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_DimCustomer_Active' AND object_id = OBJECT_ID('dbo.DimCustomer'))
-                CREATE UNIQUE INDEX UX_DimCustomer_Active ON dbo.DimCustomer(CustomerID) WHERE IsActive = 1;
-            """;
-        await ExecuteAsync(connection, transaction, indexesSql, cancellationToken);
-    }
-
     private static async Task CreateStageTablesAsync(
         SqlConnection connection,
         SqlTransaction transaction,
@@ -263,29 +234,17 @@ public sealed class OlapCatalogSynchronizer(
             SET Name = source.Name, Email = source.Email
             FROM dbo.DimCustomer target
             JOIN #StageCustomers source ON source.CustomerID = target.CustomerID
-            WHERE target.IsActive = 1 AND target.StartDate = @LoadDate
+            WHERE target.IsActive = 1
               AND (target.Name <> source.Name OR target.Email <> source.Email);
             SET @CustomerUpdated = @@ROWCOUNT;
-
-            UPDATE target
-            SET EndDate = DATEADD(day, -1, @LoadDate), IsActive = 0
-            FROM dbo.DimCustomer target
-            JOIN #StageCustomers source ON source.CustomerID = target.CustomerID
-            WHERE target.IsActive = 1 AND target.StartDate < @LoadDate
-              AND (target.Name <> source.Name OR target.Email <> source.Email);
-            SET @CustomerExpired = @@ROWCOUNT;
 
             INSERT dbo.DimCustomer
                 (CustomerID, Name, Email, StartDate, EndDate, IsActive, Country, Age, CustomerType, Segment)
             SELECT source.CustomerID, source.Name, source.Email, @LoadDate, NULL, 1,
                    previous.Country, previous.Age, previous.CustomerType, previous.Segment
             FROM #StageCustomers source
-            OUTER APPLY (
-                SELECT TOP (1) history.Country, history.Age, history.CustomerType, history.Segment
-                FROM dbo.DimCustomer history
-                WHERE history.CustomerID = source.CustomerID
-                ORDER BY history.CustomerKey DESC
-            ) previous
+            OUTER APPLY (SELECT CAST(NULL AS varchar(100)) Country, CAST(NULL AS tinyint) Age,
+                                CAST(NULL AS varchar(50)) CustomerType, CAST(NULL AS varchar(50)) Segment) previous
             WHERE NOT EXISTS (
                 SELECT 1 FROM dbo.DimCustomer active
                 WHERE active.CustomerID = source.CustomerID AND active.IsActive = 1);

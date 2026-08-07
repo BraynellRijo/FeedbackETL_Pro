@@ -1,9 +1,9 @@
 using FeedbackETL.Data.Warehouse.Olap.Entities;
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using FeedbackETL.Data.Warehouse.Olap.Models;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks.Dataflow;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 
 namespace FeedbackETL.Data.Application.Pipelines
 {
@@ -36,7 +36,7 @@ namespace FeedbackETL.Data.Application.Pipelines
                     CustomerKey = keys.CustomerKey,
                     SourceKey = keys.SourceKey,
                     SentimentKey = keys.SentimentKey,
-                    CommentId = NormalizeCommentId(processedFeedback.OriginalExternalId),
+                    CommentId = NormalizeCommntId(processedFeedback.OriginalExternalId),
                     Rating = processedFeedback.Rating,
                     SatisfactionScore = processedFeedback.Rating is byte rating ? (byte)(rating * 10) : null,
                     IsPositive = IsPositive(processedFeedback.Sentiment),
@@ -75,7 +75,7 @@ namespace FeedbackETL.Data.Application.Pipelines
             });
         }
 
-        private static string NormalizeCommentId(string originalExternalId)
+        private static string NormalizeCommntId(string originalExternalId)
         {
             string id = string.IsNullOrWhiteSpace(originalExternalId) ? Guid.NewGuid().ToString("N") : originalExternalId;
             return id.Length > 20 ? id[..20] : id;

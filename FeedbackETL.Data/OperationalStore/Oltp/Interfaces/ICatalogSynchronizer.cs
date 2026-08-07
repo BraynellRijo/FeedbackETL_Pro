@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.OperationalStore.Oltp.Contracts;
+namespace FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
 
 /// <summary>Sincroniza las tablas de datos maestros (Products, Customers, Sources) desde archivos CSV hacia la base de datos OLTP antes de ejecutar el pipeline principal.</summary>
 public interface ICatalogSynchronizer

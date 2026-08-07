@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.Warehouse.Olap.Contracts;
+namespace FeedbackETL.Data.Warehouse.Olap.Interfaces;
 
 public interface IDimensionKeyResolver
 {

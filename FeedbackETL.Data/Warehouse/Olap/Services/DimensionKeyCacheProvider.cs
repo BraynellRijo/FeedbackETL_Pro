@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using FeedbackETL.Data.Shared.Models.Feedback;
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 using FeedbackETL.Data.Warehouse.Olap.Models;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;

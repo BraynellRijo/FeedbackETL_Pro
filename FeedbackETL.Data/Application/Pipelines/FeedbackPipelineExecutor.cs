@@ -1,11 +1,10 @@
-using FeedbackETL.Data.Application.Contracts;
 using FeedbackETL.Data.Shared.Contracts.Helpers;
 using FeedbackETL.Data.Shared.Contracts.Services;
-using FeedbackETL.Data.OperationalStore.Oltp.Contracts;
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks.Dataflow;
+using FeedbackETL.Data.Application.Interfaces;
+using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
 
 namespace FeedbackETL.Data.Application.Pipelines
 {
@@ -14,36 +13,28 @@ namespace FeedbackETL.Data.Application.Pipelines
         ILoader loaderService,
         IIdNormalizationHelper idNormalizationHelper,
         IMetricsCollector metrics,
-        IFactFeedbackLoader factFeedbackLoader,
-        IDimensionKeyResolver dimensionKeyResolver,
         IOptions<FeedbackOptions> options) : IFeedbackPipelineExecutor
     {
         /// <inheritdoc />
         public async Task ExecuteAsync(IAsyncEnumerable<RawFeedback> sourceStream, MasterDataCache cache, CancellationToken cancellationToken)
         {
-            var pipelineBuilder = new OLTPPipelineBuilder(loaderService, cache, idNormalizationHelper, metrics);
-            var olapBuilder = new OlapPipelineBuilder(factFeedbackLoader, dimensionKeyResolver, options);
+            var pipelineBuilder = new OLTPPipelineBuilder(loaderService, cache, idNormalizationHelper, metrics, options);
 
             var transformBlock = pipelineBuilder.BuildTransformForOLTPBlock();
-            var actionBlock = pipelineBuilder.BuildActionForOLTPBlock(cancellationToken);
+            var batchBlock = pipelineBuilder.BuildBatchBlock(cancellationToken);
+            var loadBlock = pipelineBuilder.BuildBatchLoadBlock(cancellationToken);
 
-            var olapTransformBlock = olapBuilder.BuildTransformForOLAPBlock(cancellationToken);
-            var olapBatchBlock = olapBuilder.BuildBatchForFactsBlock(cancellationToken);
-            var olapFactLoadBlock = olapBuilder.BuildFactLoadBlock(cancellationToken);
-
-            transformBlock.LinkTo(actionBlock, new DataflowLinkOptions { PropagateCompletion = true });
-            transformBlock.LinkTo(olapTransformBlock, new DataflowLinkOptions { PropagateCompletion = true });
-
-            olapTransformBlock.LinkTo(olapBatchBlock, new DataflowLinkOptions { PropagateCompletion = true });
-            olapBatchBlock.LinkTo(olapFactLoadBlock, new DataflowLinkOptions { PropagateCompletion = true });
+            transformBlock.LinkTo(batchBlock, new DataflowLinkOptions { PropagateCompletion = true });
+            batchBlock.LinkTo(loadBlock, new DataflowLinkOptions { PropagateCompletion = true });
 
             await foreach (var rawFeedback in sourceStream.WithCancellation(cancellationToken))
             {
-                await transformBlock.SendAsync(rawFeedback, cancellationToken);
+                if (!await transformBlock.SendAsync(rawFeedback, cancellationToken))
+                    throw new InvalidOperationException("El pipeline OLTP dejó de aceptar registros.");
             }
 
             transformBlock.Complete();
-            await Task.WhenAll(actionBlock.Completion, olapFactLoadBlock.Completion);
+            await loadBlock.Completion;
         }
     }
 }

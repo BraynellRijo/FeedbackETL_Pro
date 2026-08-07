@@ -1,4 +1,4 @@
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 
 namespace FeedbackETL.Data.Warehouse.Olap.Services;
 

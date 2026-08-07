@@ -1,9 +1,9 @@
 using System.Data;
 using FeedbackETL.Data.Warehouse.Olap.Entities;
-using FeedbackETL.Data.Warehouse.Olap.Contracts;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using FeedbackETL.Data.Warehouse.Olap.Interfaces;
 
 namespace FeedbackETL.Data.Warehouse.Olap.Services
 {

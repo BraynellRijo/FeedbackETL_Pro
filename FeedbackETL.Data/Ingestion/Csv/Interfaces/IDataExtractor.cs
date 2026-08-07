@@ -1,4 +1,4 @@
-namespace FeedbackETL.Data.Ingestion.Csv.Contracts
+namespace FeedbackETL.Data.Ingestion.Csv.Interfaces
 {
     /// <summary>Interfaz universal para extraer datos desde cualquier fuente (CSV, base de datos, API).</summary>
     /// <typeparam name="T">El tipo de registros que produce el extractor.</typeparam>

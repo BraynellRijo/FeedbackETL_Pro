@@ -1,8 +1,9 @@
 using FeedbackETL.Data.Shared.Contracts.Helpers;
 using FeedbackETL.Data.Shared.Contracts.Services;
-using FeedbackETL.Data.OperationalStore.Oltp.Contracts;
 using FeedbackETL.Data.Shared.Models.Feedback;
 using System.Threading.Tasks.Dataflow;
+using Microsoft.Extensions.Options;
+using FeedbackETL.Data.OperationalStore.Oltp.Interfaces;
 
 namespace FeedbackETL.Data.Application.Pipelines
 {
@@ -11,12 +12,14 @@ namespace FeedbackETL.Data.Application.Pipelines
         ILoader feedbackLoader,
         MasterDataCache cache,
         IIdNormalizationHelper idNormalizationHelper,
-        IMetricsCollector metrics)
+        IMetricsCollector metrics,
+        IOptions<FeedbackOptions> options)
     {
+        private readonly int _batchSize = Math.Max(1, options.Value.FeedbackBatchSize);
         /// <summary>Construye un <see cref="TransformBlock{TInput,TOutput}"/> que normaliza el feedback en crudo usando la caché de datos maestros y normalización de IDs.</summary>
         public TransformBlock<RawFeedback, ProcessedFeedback> BuildTransformForOLTPBlock()
         {
-            return new TransformBlock<RawFeedback, ProcessedFeedback>(async (rawFeedback) =>
+            return new TransformBlock<RawFeedback, ProcessedFeedback>((rawFeedback) =>
             {
                 string cleanProductId = idNormalizationHelper.ExtractNumericId(rawFeedback.RawProductId);
                 string cleanCustomerId = idNormalizationHelper.ExtractNumericId(rawFeedback.RawCustomerId);
@@ -52,17 +55,33 @@ namespace FeedbackETL.Data.Application.Pipelines
             }, 
             new ExecutionDataflowBlockOptions 
             {
-                MaxDegreeOfParallelism = Environment.ProcessorCount
+                MaxDegreeOfParallelism = Environment.ProcessorCount,
+                EnsureOrdered = false,
+                BoundedCapacity = _batchSize * 2
             });
         }
 
         /// <summary>Construye un <see cref="ActionBlock{TInput}"/> que persiste cada feedback procesado a través del <see cref="ILoader"/>.</summary>
-        public ActionBlock<ProcessedFeedback> BuildActionForOLTPBlock(CancellationToken cancellationToken)
+        public BatchBlock<ProcessedFeedback> BuildBatchBlock(CancellationToken cancellationToken)
         {
-            return new ActionBlock<ProcessedFeedback>(async (processedFeedback) =>
+            return new BatchBlock<ProcessedFeedback>(_batchSize, new GroupingDataflowBlockOptions
             {
-                await feedbackLoader.LoadAsync(processedFeedback, cancellationToken);
-            }, new ExecutionDataflowBlockOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancellationToken });
+                Greedy = true,
+                BoundedCapacity = _batchSize * 2,
+                CancellationToken = cancellationToken
+            });
+        }
+
+        public ActionBlock<ProcessedFeedback[]> BuildBatchLoadBlock(CancellationToken cancellationToken)
+        {
+            return new ActionBlock<ProcessedFeedback[]>(
+                batch => feedbackLoader.LoadBatchAsync(batch, cancellationToken),
+                new ExecutionDataflowBlockOptions
+                {
+                    MaxDegreeOfParallelism = 1,
+                    BoundedCapacity = 2,
+                    CancellationToken = cancellationToken
+                });
         }
     }
 }
